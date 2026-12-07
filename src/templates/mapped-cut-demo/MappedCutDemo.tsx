@@ -1,3 +1,4 @@
+import { SharedElement } from '../../lib/SharedElements';
 import type {CSSProperties} from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Stage} from '../../lib/Stage';
@@ -122,7 +123,7 @@ function Panel({
   audio?: boolean;
 }) {
   return (
-    <div style={{...box(0, top, width, height), ...shell}}>
+    <SharedElement id={audio ? "mapped-timeline-bar" : undefined} style={{...box(0, top, width, height), ...shell}}>
       <div
         style={{
           ...box(32, 24, 154, height - 48),
@@ -153,11 +154,11 @@ function Panel({
           boxShadow: `inset 0 3px 5px ${alpha(ink, 0.14)}`,
         }}
       />
-    </div>
+    </SharedElement>
   );
 }
 
-function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
+function Console({pairs, handoff}: Pick<MappedCutDemoProps, 'pairs'> & {handoff?: boolean}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const ripple = smooth(progress(frame, beats.cut, 21));
@@ -168,7 +169,9 @@ function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
   const panelWidth =
     1680 - originalWidth * (pairs.length - Math.max(1, survivors)) * ripple;
   let nextX = 207;
-  const trackY = 254 - 62 * compact;
+  const approach = handoff ? 1 - smooth(progress(frame, 18, 43)) : 0;
+  const transcriptOpacity = handoff ? smooth(progress(frame, 46, 15)) : 1;
+  const trackY = 254 - 62 * compact - 258 * approach;
   const topH = 160 - 12 * compact;
   const clipH = 152 - 20 * compact;
   return (
@@ -183,7 +186,7 @@ function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
         opacity: Math.min(1, entrance * 3),
       }}
     >
-      <Panel width={panelWidth} top={0} height={topH} />
+      <div style={{opacity: transcriptOpacity}}><Panel width={panelWidth} top={0} height={topH} /></div>
       <Panel width={panelWidth} top={trackY} height={clipH + 64} audio />
       {pairs.map((pair, index) => {
         const kept = pair.kind === 'keep';
@@ -209,8 +212,8 @@ function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
         return (
           <div key={pair.id + '-' + index} style={{opacity}}>
             <svg
-              style={box(center - 9, wireY, 18, wireH)}
-              viewBox={`0 0 18 ${wireH}`}
+              style={{...box(center - 9, wireY, 18, Math.max(0, wireH)), opacity: transcriptOpacity}}
+              viewBox={`0 0 18 ${Math.max(1, wireH)}`}
             >
               <path
                 d={`M9 3v${draw * (wireH - 8)}`}
@@ -228,6 +231,7 @@ function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
               radius={18}
               style={{
                 ...box(left + gutter / 2, 29, inner, topH - 62),
+                opacity: transcriptOpacity,
                 ...mid,
                 background: flagged ? accent : paper,
                 color: flagged ? paper : ink,
@@ -247,6 +251,7 @@ function Console({pairs}: Pick<MappedCutDemoProps, 'pairs'>) {
               active={flagged}
               triggerFrame={trigger}
               mode="shake-hit"
+              sharedId="mapped-timeline-bar"
               radius={16}
               style={{
                 ...box(left + gutter / 2, clipY, inner, clipH),
@@ -353,12 +358,13 @@ export function MappedCutDemo({
   pairs,
   takes,
   outroBadge,
-}: MappedCutDemoProps) {
+  handoff,
+}: MappedCutDemoProps & {handoff?: boolean}) {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const tray = popSpring(frame, beats.compact, fps);
   const selected = popSpring(frame, beats.select, fps);
-  const done = popSpring(frame, 127, fps);
+  const done = handoff ? 1 : popSpring(frame, 127, fps);
   const cardWidth = (1608 - 18 * (takes.length - 1)) / takes.length;
   return (
     <Stage camera={{x: 960, y: 540, zoom: 1}} grid={46} gridAlpha={0.085}>
@@ -403,7 +409,7 @@ export function MappedCutDemo({
         >
           {headerTitle}
         </b>
-        <div
+        <SharedElement id="mapped-status-badge"
           style={{
             position: 'absolute',
             right: 120,
@@ -415,8 +421,8 @@ export function MappedCutDemo({
           <StickerTag variant="ink" rotateDeg={2} fontSize={25}>
             已删除 {pairs.filter((p) => p.kind !== 'keep').length} 处冗余
           </StickerTag>
-        </div>
-        <Console pairs={pairs} />
+        </SharedElement>
+        <Console pairs={pairs} handoff={handoff} />
         <div
           style={{
             ...box(120, 712 + 42 * (1 - tray), 1680, 264),

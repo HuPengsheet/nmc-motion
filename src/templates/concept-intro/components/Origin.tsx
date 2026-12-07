@@ -1,10 +1,11 @@
+import { SharedElement } from '../../../lib/SharedElements';
 import { AppTile, StickerTag, popSpring } from '../../../lib/tactile';
 import { COLORS, FONT_STACK } from '../../../theme';
 
 export const Origin = ({ term, frame }: { term: string; frame: number }) => {
   const p = popSpring(frame + 3, 0);
   return (
-    <div
+    <SharedElement id="concept-origin-badge"
       style={{
         position: 'absolute',
         left: -110,
@@ -54,6 +55,6 @@ export const Origin = ({ term, frame }: { term: string; frame: number }) => {
       >
         {term}
       </div>
-    </div>
+    </SharedElement>
   );
 };

@@ -1,4 +1,5 @@
 import { CSSProperties, ReactNode } from 'react';
+import { SharedElement } from './SharedElements';
 import { spring } from 'remotion';
 import { COLORS, FONT_STACK, alpha } from '../theme';
 
@@ -34,6 +35,7 @@ type AppTileProps = {
   rotateDeg?: number;
   scaleValue?: number;
   opacity?: number;
+  sharedId?: string;
   style?: CSSProperties;
   children: ReactNode;
 };
@@ -48,6 +50,7 @@ export const AppTile = ({
   rotateDeg = 0,
   scaleValue = 1,
   opacity = 1,
+  sharedId,
   style,
   children,
 }: AppTileProps) => {
@@ -62,7 +65,7 @@ export const AppTile = ({
   const borderW = Math.max(6, Math.round(size * 0.06));
 
   return (
-    <div
+    <SharedElement id={sharedId}
       style={{
         position: 'relative',
         width: size,
@@ -101,7 +104,7 @@ export const AppTile = ({
         </span>
       ) : null}
       {children}
-    </div>
+    </SharedElement>
   );
 };
 
@@ -111,6 +114,7 @@ type StickerTagProps = {
   scaleValue?: number;
   opacity?: number;
   fontSize?: number;
+  sharedId?: string;
   style?: CSSProperties;
   children: ReactNode;
 };
@@ -124,6 +128,7 @@ export const StickerTag = ({
   scaleValue = 1,
   opacity = 1,
   fontSize = 26,
+  sharedId,
   style,
   children,
 }: StickerTagProps) => {
@@ -136,7 +141,7 @@ export const StickerTag = ({
   const fg = variant === 'paper' ? COLORS.ink : COLORS.paper;
 
   return (
-    <div
+    <SharedElement id={sharedId}
       style={{
         display: 'inline-flex',
         alignItems: 'center',
@@ -160,7 +165,7 @@ export const StickerTag = ({
       }}
     >
       {children}
-    </div>
+    </SharedElement>
   );
 };
 
@@ -170,6 +175,7 @@ type TactileCardProps = {
   rotateDeg?: number;
   scaleValue?: number;
   opacity?: number;
+  sharedId?: string;
   style?: CSSProperties;
   children: ReactNode;
 };
@@ -183,10 +189,11 @@ export const TactileCard = ({
   rotateDeg = 0,
   scaleValue = 1,
   opacity = 1,
+  sharedId,
   style,
   children,
 }: TactileCardProps) => (
-  <div
+  <SharedElement id={sharedId}
     style={{
       borderRadius: radius,
       backgroundColor: variant === 'ink' ? COLORS.ink : COLORS.paper,
@@ -205,5 +212,5 @@ export const TactileCard = ({
     }}
   >
     {children}
-  </div>
+  </SharedElement>
 );

@@ -38,6 +38,7 @@ export function Comparison(props: ComparisonProps) {
           dir = right ? 1 : -1;
         return (
           <TactileCard
+            sharedId={right ? 'comparison-right-card' : undefined}
             key={side}
             variant={right ? 'ink' : 'paper'}
             rotateDeg={dir * (1.8 + 10 * (1 - p))}
@@ -122,7 +123,7 @@ export function Comparison(props: ComparisonProps) {
           </TactileCard>
         );
       })}
-      <StickerTag
+      <StickerTag sharedId="comparison-vs-badge"
         fontSize={38}
         rotateDeg={-6 - 14 * (1 - pop(23))}
         scaleValue={pop(23)}

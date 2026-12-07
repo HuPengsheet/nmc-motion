@@ -1,3 +1,4 @@
+import { SharedElement } from './SharedElements';
 import type { CSSProperties, ReactNode } from 'react';
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { COLORS, alpha } from '../theme';
@@ -24,6 +25,7 @@ export function useEmphasis(active: boolean, triggerFrame: number, mode: Emphasi
 }
 
 interface EmphasisBoxProps {
+  sharedId?: string;
   active: boolean;
   triggerFrame: number;
   mode?: EmphasisMode;
@@ -32,15 +34,15 @@ interface EmphasisBoxProps {
   children: ReactNode;
 }
 
-export function EmphasisBox({ active, triggerFrame, mode, radius = 24, style, children }: EmphasisBoxProps) {
+export function EmphasisBox({ sharedId, active, triggerFrame, mode, radius = 24, style, children }: EmphasisBoxProps) {
   const motion = useEmphasis(active, triggerFrame, mode);
   const shadows = [
     style?.boxShadow,
     motion.ringOpacity && `0 0 0 4px ${alpha(COLORS.accent, motion.ringOpacity)}`,
     motion.dimOpacity && `0 18px 38px ${alpha(COLORS.ink, motion.dimOpacity)}`,
   ].filter(Boolean).join(', ');
-  return <div style={{
+  return <SharedElement id={sharedId} style={{
     ...style, borderRadius: radius, translate: `${motion.translateX}px ${motion.translateY}px`,
     scale: motion.scale, rotate: `${motion.rotate}deg`, boxShadow: shadows || undefined,
-  }}>{children}</div>;
+  }}>{children}</SharedElement>;
 }

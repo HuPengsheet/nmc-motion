@@ -17,7 +17,7 @@ export const Monolith = ({
 }) => {
   const p = popSpring(age, 0);
   return (
-    <TactileCard
+    <TactileCard sharedId="thesis-hero-card"
       variant="ink"
       radius={37}
       rotateDeg={1.2 + 6 * (1 - p)}

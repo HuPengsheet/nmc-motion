@@ -8,10 +8,12 @@ import {
   useVideoConfig,
 } from 'remotion';
 import { alpha, COLORS } from '../theme';
+import { EMPTY_SHARED_IDS, MagicMoveBridgeLayer, SharedElementContext, type SharedBridgeItem } from './SharedElements';
 import type { CarrierId } from './manifest';
 import { SHADOW_TILE } from './tactile';
 
 export type TransitionKind =
+  | 'magic-move'
   | 'none'
   | 'whip-left'
   | 'push-up'
@@ -23,6 +25,8 @@ export type TransitionKind =
 export interface ShotTransition {
   kind: TransitionKind;
   durationInFrames?: number;
+  bridges?: readonly SharedBridgeItem[];
+  backdrop?: 'shared-canvas' | 'crossfade';
   focalPoint?: { x: number; y: number };
 }
 
@@ -46,12 +50,16 @@ interface TimedShot {
 }
 interface DeckShot extends TimedShot {
   name?: string;
+  /** Camera overlays may sit above a persistent video carrier. */
+  foreground?: boolean;
   content: ReactNode;
 }
 
 function duration(seam?: ShotTransition) {
   if (!seam || seam.kind === 'none') return 0;
-  return seam.durationInFrames ?? (seam.kind === 'zoom-into-card' ? 14 : 12);
+  if (seam.durationInFrames !== undefined) return seam.durationInFrames;
+  if (seam.kind === 'magic-move') return 18;
+  return seam.kind === 'zoom-into-card' ? 14 : 12;
 }
 
 export function computeDeckSchedule(shots: readonly TimedShot[]) {
@@ -92,6 +100,12 @@ function panelStyle(
   const displacement = entering ? 1 - p : -p;
   const distance = Math.abs(displacement);
   switch (seam.kind) {
+    case 'magic-move': {
+      const t = age / Math.max(1, length - 1);
+      const fade = seam.backdrop === 'crossfade' ? ease(t) :
+        ease(entering ? Math.max(0, (t - 0.45) / 0.55) : Math.min(1, t / 0.48));
+      return { opacity: entering ? fade : 1 - fade, scale: entering ? 0.975 + 0.025 * fade : 1 - 0.03 * fade };
+    }
     case 'whip-left':
       return {
         translate: `${100 * displacement}% 0`,
@@ -211,16 +225,21 @@ function SeamAccent({ seam }: { seam: ShotTransition }) {
   }
 }
 
-export function TransitionDeck({ shots }: { shots: readonly DeckShot[] }) {
+export function TransitionDeck({ shots, carrier }: { shots: readonly DeckShot[]; carrier?: ReactNode }) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { startFrames } = computeDeckSchedule(shots);
+  const tabletop = shots.some(({ transitionOut }, i) => transitionOut?.kind === 'magic-move'
+    && transitionOut.backdrop === 'shared-canvas' && frame >= startFrames[i + 1]
+    && frame < startFrames[i + 1] + duration(transitionOut));
   return (
     <AbsoluteFill
       style={{
+        backgroundImage: tabletop ? `radial-gradient(${alpha(COLORS.ink, 0.09)} 1px, transparent 1px)` : undefined,
+        backgroundSize: '42px 42px',
         isolation: 'isolate',
         overflow: 'hidden',
-        background: COLORS.canvas,
+        backgroundColor: COLORS.canvas,
       }}
     >
       {shots.map((shot, i) => {
@@ -230,6 +249,9 @@ export function TransitionDeck({ shots }: { shots: readonly DeckShot[] }) {
         const age = entering ? frame - start : frame - startFrames[i + 1];
         const seam = entering ? previous : shot.transitionOut;
         const active = seam && age >= 0 && age < duration(seam);
+        const hidden = active && seam.kind === 'magic-move'
+          ? new Set(seam.bridges?.map((item) => entering ? item.toId : item.fromId))
+          : EMPTY_SHARED_IDS;
         return (
           <Sequence
             key={i}
@@ -238,7 +260,7 @@ export function TransitionDeck({ shots }: { shots: readonly DeckShot[] }) {
             durationInFrames={shot.durationInFrames}
             style={{
               zIndex:
-                active && !entering && seam.kind === 'panel-retract' ? 1 : 0,
+                shot.foreground ? 2 : active && !entering && seam.kind === 'panel-retract' ? 1 : 0,
             }}
           >
             <AbsoluteFill
@@ -247,11 +269,12 @@ export function TransitionDeck({ shots }: { shots: readonly DeckShot[] }) {
                 ...(active ? panelStyle(seam, age, entering, fps) : {}),
               }}
             >
-              {shot.content}
+              <SharedElementContext.Provider value={hidden}>{shot.content}</SharedElementContext.Provider>
             </AbsoluteFill>
           </Sequence>
         );
       })}
+      {carrier && <AbsoluteFill style={{ zIndex: 1, pointerEvents: 'none' }}>{carrier}</AbsoluteFill>}
       {shots.slice(0, -1).map(
         ({ transitionOut }, i) =>
           transitionOut &&
@@ -261,9 +284,11 @@ export function TransitionDeck({ shots }: { shots: readonly DeckShot[] }) {
               name={transitionOut.kind}
               from={startFrames[i + 1]}
               durationInFrames={duration(transitionOut)}
-              style={{ zIndex: 2 }}
+              style={{ zIndex: 3 }}
             >
-              <SeamAccent seam={transitionOut} />
+              {transitionOut.kind === 'magic-move'
+                ? <MagicMoveBridgeLayer bridges={transitionOut.bridges ?? []} length={duration(transitionOut)} />
+                : <SeamAccent seam={transitionOut} />}
             </Sequence>
           ),
       )}

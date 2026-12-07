@@ -1,3 +1,4 @@
+import { SharedElement } from '../../lib/SharedElements';
 import type {CSSProperties} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Stage} from '../../lib/Stage';
@@ -127,7 +128,7 @@ export function ChaosToClarity(props: ChaosToClarityProps) {
           const labelY = mix(sy + 13 * Math.cos(phase), 619, move);
           return (
             <div key={i}>
-              <TactileCard
+              <TactileCard sharedId={`clarity-card-${i}`}
                 radius={34}
                 opacity={reveal}
                 style={{
@@ -165,7 +166,7 @@ export function ChaosToClarity(props: ChaosToClarityProps) {
                   </span>
                 </div>
               </TactileCard>
-              <div
+              <SharedElement id={`clarity-card-${i}`}
                 style={{
                   ...box(labelX - 150, labelY - 35, 300, 70),
                   ...center,
@@ -186,7 +187,7 @@ export function ChaosToClarity(props: ChaosToClarityProps) {
                 >
                   {item.label}
                 </span>
-              </div>
+              </SharedElement>
             </div>
           );
         })}

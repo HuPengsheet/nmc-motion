@@ -1,3 +1,4 @@
+import { SharedElement } from '../../lib/SharedElements';
 import type { CSSProperties } from 'react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { OverlayStage } from '../../lib/OverlayStage';
@@ -74,7 +75,7 @@ export function OverlayKeywordCard(props: OverlayKeywordCardProps) {
   return <OverlayStage previewBackdrop={props.previewBackdrop} showSafeGuides={props.showSafeGuides}>
     <div style={{ position: 'absolute', left: rail.x + 10, top: rail.y, width: rail.width - 20, height: rail.height,
       overflow: 'hidden', display: 'grid', placeItems: 'center', fontFamily: FONT_STACK }}>
-      <div style={{ position: 'relative', width: 414, boxSizing: 'border-box', padding: '52px 23px 25px',
+      <SharedElement id="overlay-keyword-card" style={{ position: 'relative', width: 414, boxSizing: 'border-box', padding: '52px 23px 25px',
         background: dark ? COLORS.ink : props.variant === 'metric' ? COLORS.paper : COLORS.canvas,
         color: dark ? COLORS.paper : COLORS.ink, borderRadius: 32, border: `6px solid ${COLORS.paper}`,
         boxShadow: `${SHADOW_TILE}, inset 0 -4px 0 ${alpha(dark ? COLORS.paper : COLORS.ink, 0.09)}`,
@@ -93,7 +94,7 @@ export function OverlayKeywordCard(props: OverlayKeywordCardProps) {
         </>}
         {props.variant === 'metric' && <Metric props={props} fill={fill}/>}
         {props.variant === 'checklist' && <Checklist items={props.items} frame={frame} fps={fps}/>}
-      </div>
+      </SharedElement>
     </div>
   </OverlayStage>;
 }

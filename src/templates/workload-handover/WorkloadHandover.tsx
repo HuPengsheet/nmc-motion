@@ -1,3 +1,4 @@
+import { SharedElement } from '../../lib/SharedElements';
 import type {CSSProperties} from 'react';
 import {
   AbsoluteFill,
@@ -147,7 +148,7 @@ export const WorkloadHandover = (props: WorkloadHandoverProps) => {
             fill="none"
           />
         </svg>
-        <div
+        <SharedElement id="workload-input-card"
           style={{
             ...box(inputX - 260, inputY - 134, 520, 268),
             background: ink,
@@ -223,7 +224,7 @@ export const WorkloadHandover = (props: WorkloadHandoverProps) => {
               <Waveform phase={frame * 0.046} />
             </span>
           </div>
-        </div>
+        </SharedElement>
 
         <div
           style={{
@@ -431,7 +432,7 @@ export const WorkloadHandover = (props: WorkloadHandoverProps) => {
           const cap = String(i + 1).padStart(2, '0');
           const lock = pop(t.dock[i] + 15, SPRING_SNAP);
           return (
-            <div
+            <SharedElement id={`workload-task-${i}`}
               key={i}
               style={{
                 ...box(cx - width / 2, cy - height / 2, width, height),
@@ -563,7 +564,7 @@ export const WorkloadHandover = (props: WorkloadHandoverProps) => {
                   />
                 </svg>
               </div>
-            </div>
+            </SharedElement>
           );
         })}
       </Stage>

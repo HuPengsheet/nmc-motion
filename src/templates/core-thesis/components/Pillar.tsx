@@ -16,7 +16,7 @@ export const Pillar = ({
 }) => {
   const p = popSpring(age + 2, 0);
   return (
-    <TactileCard
+    <TactileCard sharedId={`thesis-pillar-${index}`}
       radius={22}
       rotateDeg={[-2.5, 1.8, -2, 2][index] - 9 * (1 - p)}
       scaleValue={p}

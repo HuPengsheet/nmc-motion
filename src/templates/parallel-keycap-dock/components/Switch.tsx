@@ -1,3 +1,4 @@
+import { SharedElement } from '../../../lib/SharedElements';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {popSpring, SPRING_SNAP} from '../../../lib/tactile';
 import {COLORS, alpha} from '../../../theme';
@@ -13,7 +14,7 @@ export const Switch = ({index, title, size, at, outro}: {
   const lit = frame >= at;
   const hot = (lit && frame < at + 17) || (index === 0 && frame >= outro);
   const {paper, ink, accent} = COLORS;
-  return <div style={{position: 'relative', width: size, height: size, borderRadius: 32,
+  return <SharedElement id={`keycap-${index}`} style={{position: 'relative', width: size, height: size, borderRadius: 32,
     background: ink, boxShadow: `0 5px 8px ${alpha(ink,.30)}, inset 0 -3px 3px ${alpha(paper,.15)}`}}>
     <Indicator index={index} progress={popSpring(frame, at, fps)} bob={2 * Math.sin(frame / 13 + index)}/>
     <div style={{position:'absolute', inset:'2px 3px 18px', translate: `0 ${18 - lift}px`, borderRadius: '29px 29px 31px 31px',
@@ -29,5 +30,5 @@ export const Switch = ({index, title, size, at, outro}: {
           boxShadow:lit ? `inset 0 2px 1px ${alpha(paper,.87)}, 0 0 9px ${alpha(accent,.75)}` : undefined}}/>
       </div>
     </div>
-  </div>;
+  </SharedElement>;
 };

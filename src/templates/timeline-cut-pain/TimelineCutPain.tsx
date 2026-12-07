@@ -1,3 +1,4 @@
+import { SharedElement } from '../../lib/SharedElements';
 import type {CSSProperties} from 'react';
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 import {Stage} from '../../lib/Stage';
@@ -157,9 +158,9 @@ export function TimelineCutPain(props: TimelineCutPainProps) {
               {s}
             </b>
           ))}
-          <div style={{...place(152, 194)}}>
+          <SharedElement id="manual-timeline-bar" style={{...place(152, 194)}}>
             <Tracks issues={issues} />
-          </div>
+          </SharedElement>
           {issues.map((issue, i) => {
             const t = stops[i];
             if (frame < t) return null;
@@ -175,7 +176,7 @@ export function TimelineCutPain(props: TimelineCutPainProps) {
                   if (counts[i] < Math.ceil(fraction * issue.cutsAdded))
                     return null;
                   return (
-                    <div
+                    <SharedElement id="manual-timeline-bar"
                       key={j}
                       style={{
                         ...place(
@@ -217,7 +218,7 @@ export function TimelineCutPain(props: TimelineCutPainProps) {
               </div>
             );
           })}
-          <div
+          <SharedElement id="manual-timeline-bar"
             style={{
               ...place(152 + cursor - 2, 181),
               width: 4,
@@ -250,7 +251,7 @@ export function TimelineCutPain(props: TimelineCutPainProps) {
                 <Scissors size={42} closure={snip} />
               </div>
             )}
-          </div>
+          </SharedElement>
         </div>
         <div
           style={{
@@ -261,7 +262,7 @@ export function TimelineCutPain(props: TimelineCutPainProps) {
             scale: slam,
           }}
         >
-          <StickerTag
+          <StickerTag sharedId="manual-cost-badge"
             variant="ink"
             rotateDeg={-1.4}
             fontSize={fit(totalCostLabel, 1300, 48)}

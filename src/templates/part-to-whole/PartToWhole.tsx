@@ -54,6 +54,7 @@ export function PartToWhole(props: PartToWholeProps) {
         return (
           <TactileCard
             key={i}
+            sharedId={`assembly-part-${i}`}
             variant={dark ? 'ink' : 'paper'}
             radius={27}
             scaleValue={entry * (1 + 0.09 * focus)}
@@ -124,7 +125,7 @@ export function PartToWhole(props: PartToWholeProps) {
           textAlign: 'center',
         }}
       >
-        <StickerTag
+        <StickerTag sharedId="assembly-whole-hub"
           fontSize={35}
           rotateDeg={-5 + 12 * (1 - pop(at + 25))}
           scaleValue={pop(at + 25)}
