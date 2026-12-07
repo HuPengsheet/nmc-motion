@@ -1,3 +1,5 @@
+import { AiEditingFullVideo } from "./productions/ai-editing-full/AiEditingFullVideo";
+import { FULL_VIDEO_FRAMES } from "./productions/ai-editing-full/timeline";
 import { Composition, Folder } from 'remotion';
 import type { CarrierId } from './lib/manifest';
 import { TEMPLATE_REGISTRY } from './registry';
@@ -13,6 +15,9 @@ const folders: Record<CarrierId, string> = {
 
 export const RemotionRoot = () => (
   <>
+    <Folder name="00-完整成片">
+      <Composition id="AiEditingFullVideo" component={AiEditingFullVideo} {...VIDEO} durationInFrames={FULL_VIDEO_FRAMES}/>
+    </Folder>
     {Object.entries(folders).map(([carrier, name]) => {
       const entries = TEMPLATE_REGISTRY.filter(({ manifest }) => manifest.carrier === carrier);
       return entries.length > 0 && (

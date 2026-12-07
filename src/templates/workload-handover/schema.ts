@@ -2,6 +2,7 @@ import {z} from 'zod';
 
 const label = (max: number) => z.string().trim().min(1).max(max);
 export const workloadHandoverSchema = z.object({
+  holdFrames: z.number().int().min(0).max(120).optional(),
   inputTime: label(10),
   inputLabel: label(10),
   recordTime: label(8),

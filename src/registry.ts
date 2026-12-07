@@ -103,6 +103,14 @@ import { MappedCutDemo } from './templates/mapped-cut-demo/MappedCutDemo';
 import { manifest as mappedCutDemoManifest } from './templates/mapped-cut-demo/manifest';
 import { mappedCutDemoSchema, mappedCutDemoDefaults } from './templates/mapped-cut-demo/schema';
 import { totalFrames as mappedCutDemoFrames } from './templates/mapped-cut-demo/timeline';
+import { TimelineCutPain } from './templates/timeline-cut-pain/TimelineCutPain';
+import { manifest as timelineCutPainManifest } from './templates/timeline-cut-pain/manifest';
+import { timelineCutPainSchema, timelineCutPainDefaults } from './templates/timeline-cut-pain/schema';
+import { totalFrames as timelineCutPainFrames } from './templates/timeline-cut-pain/timeline';
+import { ChaosToClarity } from './templates/chaos-to-clarity/ChaosToClarity';
+import { manifest as chaosToClarityManifest } from './templates/chaos-to-clarity/manifest';
+import { chaosToClaritySchema, chaosToClarityDefaults } from './templates/chaos-to-clarity/schema';
+import { totalFrames as chaosToClarityFrames } from './templates/chaos-to-clarity/timeline';
 
 // Each descriptor is checked before erasing its props type for heterogeneous iteration.
 export const TEMPLATE_REGISTRY: readonly RegistryEntry<any>[] = [
@@ -288,6 +296,20 @@ export const TEMPLATE_REGISTRY: readonly RegistryEntry<any>[] = [
     defaultProps: mappedCutDemoDefaults,
     durationInFrames: mappedCutDemoFrames,
   } satisfies RegistryEntry<typeof mappedCutDemoDefaults>,
+  {
+    manifest: timelineCutPainManifest,
+    component: TimelineCutPain,
+    schema: timelineCutPainSchema,
+    defaultProps: timelineCutPainDefaults,
+    durationInFrames: timelineCutPainFrames,
+  } satisfies RegistryEntry<typeof timelineCutPainDefaults>,
+  {
+    manifest: chaosToClarityManifest,
+    component: ChaosToClarity,
+    schema: chaosToClaritySchema,
+    defaultProps: chaosToClarityDefaults,
+    durationInFrames: chaosToClarityFrames,
+  } satisfies RegistryEntry<typeof chaosToClarityDefaults>,
 ];
 
 export interface RouteQuery {

@@ -29,5 +29,5 @@ export const buildTimeline = (count: number) => {
     hold: BEATS.hold + shift,
   };
 };
-export const totalFrames = ({tasks}: WorkloadHandoverProps) =>
-  buildTimeline(tasks.length).hold + 30;
+export const totalFrames = ({tasks, holdFrames = 30}: WorkloadHandoverProps) =>
+  buildTimeline(tasks.length).hold + holdFrames;
