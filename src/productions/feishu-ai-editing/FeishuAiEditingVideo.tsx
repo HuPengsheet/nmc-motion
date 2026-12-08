@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ReactNode } from 'react';
 import { AbsoluteFill, Freeze, Html5Audio, interpolate, Sequence, useCurrentFrame } from 'remotion';
 import { SharedElementProjection, type SharedRect } from '../../lib/SharedElements';
@@ -285,16 +286,19 @@ const deck = SHOTS.map((shot, i) => {
   };
 });
 
-export function FeishuAiEditingVideo() {
+export const feishuAiEditingSchema = z.object({ useRealRecording: z.boolean().default(false) });
+export const feishuAiEditingDefaults = { useRealRecording: false };
+
+export function FeishuAiEditingVideo({ useRealRecording = false }: z.input<typeof feishuAiEditingSchema>) {
   return (
     <AbsoluteFill style={{ background: COLORS.canvas }}>
       <AbsoluteFill style={{ clipPath: `inset(0 0 ${CAPTION_HEIGHT}px 0)` }}>
-        <TransitionDeck shots={deck} carrier={<PresenterPiP />} />
+        <TransitionDeck shots={deck} carrier={<PresenterPiP useRealRecording={useRealRecording} />} />
       </AbsoluteFill>
       <PersistentSpine />
       <CaptionBand />
       <ContinuityAudio />
-      <Html5Audio src={RECORDING} volume={1} />
+      {useRealRecording && <Html5Audio src={RECORDING} volume={1} />}
     </AbsoluteFill>
   );
 }
