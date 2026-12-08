@@ -1,3 +1,4 @@
+import { Ch3BriefShowcase } from "./productions/ch3-brief-showcase/Ch3BriefShowcase";
 import { AiEditingFullVideo } from "./productions/ai-editing-full/AiEditingFullVideo";
 import { FULL_VIDEO_FRAMES } from "./productions/ai-editing-full/timeline";
 import { FeishuAiEditingVideo, feishuAiEditingDefaults, feishuAiEditingSchema } from './productions/feishu-ai-editing/FeishuAiEditingVideo';
@@ -18,6 +19,7 @@ const folders: Record<CarrierId, string> = {
 export const RemotionRoot = () => (
   <>
     <Folder name="00-完整成片">
+      <Composition id="Ch3BriefShowcase" component={Ch3BriefShowcase} {...VIDEO} durationInFrames={810} />
       <Composition id="AiEditingFullVideo" component={AiEditingFullVideo} {...VIDEO} durationInFrames={FULL_VIDEO_FRAMES}/>
       <Composition id="FeishuAiEditingVideo" component={FeishuAiEditingVideo} schema={feishuAiEditingSchema} defaultProps={feishuAiEditingDefaults} {...VIDEO} durationInFrames={FEISHU_VIDEO_FRAMES} />
     </Folder>
