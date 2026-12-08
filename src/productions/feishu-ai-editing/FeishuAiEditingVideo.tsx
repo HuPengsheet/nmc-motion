@@ -1,3 +1,5 @@
+import { MotionDeskBackdrop, MotionDeskMonitorOverlay } from '../../templates/motion-desk/MotionDesk';
+import { motionDeskDefaults } from '../../templates/motion-desk/schema';
 import { z } from 'zod';
 import type { ReactNode } from 'react';
 import { AbsoluteFill, Freeze, Html5Audio, interpolate, Sequence, useCurrentFrame } from 'remotion';
@@ -222,25 +224,7 @@ function CameraOverlays({ shot }: { shot: Shot }) {
         <Card side="left" kicker="粗剪完成" title="节奏更紧凑" subtitle="删去停顿 · 保留最顺的一遍" />
       </OverlaySequence>;
     case 'motion-camera':
-      return <>
-        <Band chapter={3} mode="lower_third" subtitle="字卡 · 数字 · 清单" />
-        <OverlaySequence shot={shot} from={1861} name="AI 自动配动效">
-          <Card kicker="告别单调" title="AI 自动配动效" subtitle="根据口播内容匹配画面" />
-        </OverlaySequence>
-      </>;
-    case 'motion-overlays':
-      return <>
-        <OverlaySequence shot={shot} from={shot.startFrame} until={2101} name="高亮字卡">
-          <Card kicker="重点词句" title="高亮字卡" subtitle="方便观众抓重点" />
-        </OverlaySequence>
-        <OverlaySequence shot={shot} from={2101} until={2264} name="数字动效">
-          <Card variant="metric" side="left" kicker="数字动效" title="进度条演示" metricValue={80} metricProgress={0.8} metricDelta="示例" />
-        </OverlaySequence>
-        <OverlaySequence shot={shot} from={2264} name="分点清单">
-          <Band chapter={3} />
-          <Card variant="checklist" kicker="分点清单" items={['高亮字卡', '数字动效', '章节标题']} />
-        </OverlaySequence>
-      </>;
+      return <Band chapter={3} mode="lower_third" subtitle="字卡 · 数字 · 清单" />;
     case 'explainer-camera':
       return <Band chapter={4} mode="lower_third" title="生成形象的讲解动画" subtitle="流程 · 原理 · 对比" />;
     default:
@@ -281,8 +265,9 @@ const deck = SHOTS.map((shot, i) => {
       })),
     } : shot.transitionOut,
     name: `${CHAPTER_TITLES[shot.chapter - 1]} · ${shot.id}`,
-    foreground: !graphic,
-    content: graphic ? <GraphicScene graphic={graphic} shot={shot} /> : <CameraScene shot={shot} />,
+    foreground: !graphic && shot.id !== 'motion-desk',
+    overlay: shot.id === 'motion-desk' ? <MotionDeskMonitorOverlay {...motionDeskDefaults} /> : undefined,
+    content: shot.id === 'motion-desk' ? <MotionDeskBackdrop {...motionDeskDefaults} /> : graphic ? <GraphicScene graphic={graphic} shot={shot} /> : <CameraScene shot={shot} />,
   };
 });
 

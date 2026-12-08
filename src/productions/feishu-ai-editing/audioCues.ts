@@ -9,5 +9,5 @@ const seams = SHOTS.flatMap(({ transitionOut, nextCut }) => {
   if (!transitionOut || transitionOut.kind === 'none') return [];
   return [{ from: nextCut, ...(transitionOut.kind === 'chapter-shutter' ? shutter : whoosh) }];
 });
-const pops = [6, 1506, 1861, 1946, 2101, 2264].map(from => ({ from, file: 'pop.wav', db: -22, frames: 4 }));
+const pops = [6, 1506, 1682, 1861, 1949, 2004, 2104, 2267, 2330].map(from => ({ from, file: 'pop.wav', db: -22, frames: 4 }));
 export const audioCues = [ambient, ...seams, ...pops];

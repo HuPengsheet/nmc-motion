@@ -52,6 +52,7 @@ interface DeckShot extends TimedShot {
   name?: string;
   /** Camera overlays may sit above a persistent video carrier. */
   foreground?: boolean;
+  overlay?: ReactNode;
   content: ReactNode;
 }
 
@@ -258,19 +259,20 @@ export function TransitionDeck({ shots, carrier }: { shots: readonly DeckShot[];
             name={shot.name}
             from={start}
             durationInFrames={shot.durationInFrames}
-            style={{
-              zIndex:
-                shot.foreground ? 2 : active && !entering && seam.kind === 'panel-retract' ? 1 : 0,
-            }}
+            layout="none"
           >
-            <AbsoluteFill
-              style={{
-                overflow: 'hidden',
-                ...(active ? panelStyle(seam, age, entering, fps) : {}),
-              }}
-            >
-              <SharedElementContext.Provider value={hidden}>{shot.content}</SharedElementContext.Provider>
+            <AbsoluteFill style={{
+              zIndex: shot.foreground ? 2 : active && !entering && seam.kind === 'panel-retract' ? 1 : 0,
+            }}>
+              <AbsoluteFill style={{ overflow: 'hidden', ...(active ? panelStyle(seam, age, entering, fps) : {}) }}>
+                <SharedElementContext.Provider value={hidden}>{shot.content}</SharedElementContext.Provider>
+              </AbsoluteFill>
             </AbsoluteFill>
+            {shot.overlay && <AbsoluteFill style={{
+              zIndex: 2, pointerEvents: 'none', overflow: 'hidden', ...(active ? panelStyle(seam, age, entering, fps) : {}),
+            }}>
+              <SharedElementContext.Provider value={hidden}>{shot.overlay}</SharedElementContext.Provider>
+            </AbsoluteFill>}
           </Sequence>
         );
       })}

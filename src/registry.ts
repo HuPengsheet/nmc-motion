@@ -1,3 +1,7 @@
+import { MotionDesk } from './templates/motion-desk/MotionDesk';
+import { manifest as motionDeskManifest } from './templates/motion-desk/manifest';
+import { motionDeskSchema, motionDeskDefaults } from './templates/motion-desk/schema';
+import { totalFrames as motionDeskFrames } from './templates/motion-desk/timeline';
 import type { CarrierId, DataRequirement, RegistryEntry, RelationId, TempoKind } from './lib/manifest';
 import { ConceptIntro } from './templates/concept-intro/ConceptIntro';
 import { manifest as conceptIntroManifest } from './templates/concept-intro/manifest';
@@ -114,6 +118,10 @@ import { totalFrames as chaosToClarityFrames } from './templates/chaos-to-clarit
 
 // Each descriptor is checked before erasing its props type for heterogeneous iteration.
 export const TEMPLATE_REGISTRY: readonly RegistryEntry<any>[] = [
+  {
+    manifest: motionDeskManifest, component: MotionDesk, schema: motionDeskSchema,
+    defaultProps: motionDeskDefaults, durationInFrames: motionDeskFrames,
+  } satisfies RegistryEntry<typeof motionDeskDefaults>,
   {
     manifest: conceptIntroManifest,
     component: ConceptIntro,
