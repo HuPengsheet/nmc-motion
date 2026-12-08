@@ -42,7 +42,6 @@ import { coreThesisSchema } from '../../templates/core-thesis/schema';
 import { totalFrames as thesisFrames } from '../../templates/core-thesis/timeline';
 import { COLORS } from '../../theme';
 import { RECORDING } from './RealTalkingHead';
-import { ContinuityAudio } from './ContinuityAudio';
 import { PersistentSpine } from './PersistentSpine';
 import { PresenterPiP } from './PresenterPiP';
 import { CHAPTER_TITLES, SHOTS } from './timeline';
@@ -273,7 +272,6 @@ export function FeishuAiEditingVideo({ useRealRecording = false }: z.input<typeo
       </AbsoluteFill>
       <PersistentSpine />
       <CaptionBand />
-      <ContinuityAudio />
       {useRealRecording && <Html5Audio src={RECORDING} volume={1} />}
     </AbsoluteFill>
   );
