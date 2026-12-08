@@ -1,5 +1,4 @@
-import { MotionDeskBackdrop, MotionDeskMonitorOverlay } from '../../templates/motion-desk/MotionDesk';
-import { motionDeskDefaults } from '../../templates/motion-desk/schema';
+import { Ch3BriefBackdrop, Ch3BriefOverlay } from '../ch3-brief-showcase/FeishuCh3Brief';
 import { z } from 'zod';
 import type { ReactNode } from 'react';
 import { AbsoluteFill, Freeze, Html5Audio, interpolate, Sequence, useCurrentFrame } from 'remotion';
@@ -23,9 +22,6 @@ import { buildTimeline as manualTimeline, totalFrames as manualFrames } from '..
 import { MappedCutDemo } from '../../templates/mapped-cut-demo/MappedCutDemo';
 import { mappedCutDemoSchema } from '../../templates/mapped-cut-demo/schema';
 import { beats as mappedBeats, totalFrames as mappedFrames } from '../../templates/mapped-cut-demo/timeline';
-import { StateChange } from '../../templates/state-change/StateChange';
-import { stateChangeSchema } from '../../templates/state-change/schema';
-import { totalFrames as stateFrames } from '../../templates/state-change/timeline';
 import { ChaosToClarity } from '../../templates/chaos-to-clarity/ChaosToClarity';
 import { chaosToClaritySchema } from '../../templates/chaos-to-clarity/schema';
 import { buildTimeline as clarityTimeline, totalFrames as clarityFrames } from '../../templates/chaos-to-clarity/timeline';
@@ -66,10 +62,6 @@ const manual = timelineCutPainSchema.parse({
   ],
 });
 const mapped = mappedCutDemoSchema.parse({});
-const state = stateChangeSchema.parse({
-  headline: '口播动效\n从手调到自动配好',
-  states: labels(['手调关键帧', '理解文稿', '自动配齐']),
-});
 const clarity = chaosToClaritySchema.parse({});
 const flow = stepFlowSchema.parse({
   headline: '动态流程图\n讲到哪步，亮到哪步',
@@ -138,7 +130,6 @@ const graphics: Partial<Record<string, Graphic>> = {
     scale: 0.84,
     offsetX: -118,
   },
-  'state-change': { content: <StateChange {...state} />, nativeFrames: stateFrames(state) },
   'chaos-to-clarity': {
     content: <ChaosToClarity {...clarity} />,
     nativeFrames: clarityFrames(clarity),
@@ -265,9 +256,9 @@ const deck = SHOTS.map((shot, i) => {
       })),
     } : shot.transitionOut,
     name: `${CHAPTER_TITLES[shot.chapter - 1]} · ${shot.id}`,
-    foreground: !graphic && shot.id !== 'motion-desk',
-    overlay: shot.id === 'motion-desk' ? <MotionDeskMonitorOverlay {...motionDeskDefaults} /> : undefined,
-    content: shot.id === 'motion-desk' ? <MotionDeskBackdrop {...motionDeskDefaults} /> : graphic ? <GraphicScene graphic={graphic} shot={shot} /> : <CameraScene shot={shot} />,
+    foreground: !graphic && shot.id !== 'ch3-brief',
+    overlay: shot.id === 'ch3-brief' ? <Ch3BriefOverlay /> : undefined,
+    content: shot.id === 'ch3-brief' ? <Ch3BriefBackdrop /> : graphic ? <GraphicScene graphic={graphic} shot={shot} /> : <CameraScene shot={shot} />,
   };
 });
 

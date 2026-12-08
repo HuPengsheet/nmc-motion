@@ -16,13 +16,15 @@ export function KeywordCard({mark}: {mark: number}) {
   </div>;
 }
 
-export function Keyword({f}: {f:number}) {
-  const focus = motion(f,100,40);
-  const scan = ramp(f,138,166);
-  const paper = motion(f,162,34,true);
-  return <div style={{...box(0,0,1920,815),overflow:'hidden',opacity:1-ramp(f,268,282), translate:`0 ${-40 * ramp(f,268,282)}px`}}>
-    <div style={{...box(780,286,360,188), display:'grid', placeItems:'center', fontSize:128,fontWeight:900,
-      opacity:ramp(f,100,109)*(1-ramp(f,162,168))}}>
+export function Keyword({ f, start = 100, focusFrames = 40, scanStart = 138, scanEnd = 166, pop = 162, markStart = 194, markEnd = 242, leave = 268, focusY = 286, cardY = 190 }: {
+  f: number; start?: number; focusFrames?: number; scanStart?: number; scanEnd?: number; pop?: number; markStart?: number; markEnd?: number; leave?: number; focusY?: number; cardY?: number;
+}) {
+  const focus = motion(f,start,focusFrames);
+  const scan = ramp(f,scanStart,scanEnd);
+  const paper = motion(f,pop,34,true);
+  return <div style={{...box(0,0,1920,815),overflow:'hidden',opacity:1-ramp(f,leave,leave+14), translate:`0 ${-40 * ramp(f,leave,leave+14)}px`}}>
+    <div style={{...box(780,focusY,360,188), display:'grid', placeItems:'center', fontSize:128,fontWeight:900,
+      opacity:ramp(f,start,start+9)*(1-ramp(f,pop,pop+6))}}>
       节奏
       {[0,1,2,3].map(i => <i key={i} style={{position:'absolute',[i%2?'right':'left']:-850*(1-focus),
         [i<2?'top':'bottom']:-510*(1-focus),width:38,height:38,borderStyle:'solid',borderColor:COLORS.paper,
@@ -30,7 +32,7 @@ export function Keyword({f}: {f:number}) {
       <div style={{...box(0,188*scan-28,360,28),opacity:Math.min(1,scan*12,(1-scan)*12),
         borderBottom:`3px solid ${COLORS.accent}`,background:`linear-gradient(0deg,${alpha(COLORS.accent,.4)},${alpha(COLORS.accent,0)})`}}/>
     </div>
-    {f>=162 && <div style={{...box(340,190,1240,380),scale:`${.29+.71*paper} ${.49+.51*paper}`,
-      rotate:`${-1.6*paper}deg`,opacity:ramp(f,162,166)}}><KeywordCard mark={ramp(f,194,242)}/></div>}
+    {f>=pop && <div style={{...box(340,cardY,1240,380),scale:`${.29+.71*paper} ${.49+.51*paper}`,
+      rotate:`${-1.6*paper}deg`,opacity:ramp(f,pop,pop+4)}}><KeywordCard mark={ramp(f,markStart,markEnd)}/></div>}
   </div>;
 }
