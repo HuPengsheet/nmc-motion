@@ -1,32 +1,21 @@
 /**
- * 全局配色 / 字体。
- * 规则：冷灰打底，深蓝做结构，橙红抓重点，白色提亮。
- * 任何模板都不要引入这四种之外的颜色，透明度变化用 alpha()。
+ * 默认风格兼容门面（re-export layer）。
+ *
+ * - 跨风格通用工具请直接从 `src/lib/color.ts`（`alpha`）与 `src/lib/video.ts`（`VIDEO`）导入。
+ * - 新风格的私有模板请直接从 `src/styles/<style-id>/theme.ts` 导入，不要依赖本门面的静态默认色值。
+ * - 本文件不定义任何硬编码色值，仅保留以兼容既有 `tactile-canvas` 模板。
  */
-
-export const COLORS = {
-  canvas: '#EBECEF', // 大面积背景
-  ink: '#1A1F2E', // 结构：轴线、图标、正文
-  accent: '#F14627', // 重点：关键词、数字、标签
-  paper: '#FFFFFF', // 卡片、深色底上的文字
-} as const;
-
-export const FONT_STACK =
-  "'Inter Variable', 'Noto Sans CJK SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif";
-
-const toRgb = (hex: string) => {
-  const value = hex.replace('#', '');
-  return {
-    r: parseInt(value.slice(0, 2), 16),
-    g: parseInt(value.slice(2, 4), 16),
-    b: parseInt(value.slice(4, 6), 16),
-  };
-};
-
-/** 把调色板里的颜色按透明度展开，避免出现调色板之外的新颜色。 */
-export const alpha = (hex: string, a: number) => {
-  const { r, g, b } = toRgb(hex);
-  return `rgba(${r}, ${g}, ${b}, ${a})`;
-};
-
-export const VIDEO = { width: 1920, height: 1080, fps: 30 } as const;
+export { alpha } from './lib/color';
+export { VIDEO } from './lib/video';
+export {
+  /** @deprecated 仅限 tactile-canvas 兼容；新代码请从 `src/styles/<style-id>/theme.ts` 或 `useStyle()` 读取。 */
+  COLORS,
+  /** @deprecated 仅限 tactile-canvas 兼容；新代码请从 `src/styles/<style-id>/theme.ts` 或 `useStyle()` 读取。 */
+  FONT_STACK,
+  MONO_FONT_STACK,
+  SHADOWS,
+  SPRINGS,
+  tactileCanvasStyle,
+} from './styles/tactile-canvas/theme';
+export { DEFAULT_STYLE, DEFAULT_STYLE_ID, STYLE_LIST, STYLES, getStyle } from './styles';
+export type { StyleId, StylePack, StylePalette } from './styles/types';

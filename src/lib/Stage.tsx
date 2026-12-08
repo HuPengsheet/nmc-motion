@@ -1,6 +1,7 @@
 import { ReactNode } from 'react';
 import { Camera } from './camera';
-import { COLORS, alpha } from '../theme';
+import { alpha } from './color';
+import { useStyle } from '../styles/context';
 
 /** 画布比画框大一圈，横滚时不会露边。 */
 const PAD = 240;
@@ -9,8 +10,8 @@ const RIG_H = 1080 + PAD * 2;
 const CX = RIG_W / 2;
 const CY = RIG_H / 2;
 
-/** 画布的网格间距（世界像素）。 */
 const DEFAULT_GRID = 96;
+const DEFAULT_GRID_ALPHA = 0.15;
 
 export type StageProps = {
   camera: Camera;
@@ -22,17 +23,21 @@ export type StageProps = {
 };
 
 /**
- * 无限画布舞台：所有模板共享的相机容器与无限点阵背景。
- * 内容在世界坐标中排布，相机通过 translate / scale / rotate 运动。
+ * 无限画布舞台：相机容器与可选点阵表面。
+ * 配色与点阵表面参数来自当前上下文 StylePack（默认 tactile-canvas）。
  */
 export const Stage = ({
   camera,
   roll = 0,
   opacity = 1,
-  grid = DEFAULT_GRID,
-  gridAlpha = 0.15,
+  grid,
+  gridAlpha,
   children,
 }: StageProps) => {
+  const { palette, surface } = useStyle();
+  const effectiveGrid = grid ?? surface?.gridSize ?? DEFAULT_GRID;
+  const effectiveGridAlpha = gridAlpha ?? surface?.gridAlpha ?? DEFAULT_GRID_ALPHA;
+  const showDots = surface?.dotPattern ?? false;
   const dotRadius = Math.min(1.7, Math.max(0.85, camera.zoom * 1.3));
   const offsetX = CX - camera.x * camera.zoom;
   const offsetY = CY - camera.y * camera.zoom;
@@ -43,7 +48,7 @@ export const Stage = ({
         position: 'absolute',
         inset: 0,
         overflow: 'hidden',
-        backgroundColor: COLORS.canvas,
+        backgroundColor: palette.background,
       }}
     >
       <div
@@ -58,19 +63,20 @@ export const Stage = ({
           opacity,
         }}
       >
-        {/* 画布网格：跟随相机无限平移，提示"这是一张能一直走的面" */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundImage: `radial-gradient(circle, ${alpha(
-              COLORS.ink,
-              gridAlpha,
-            )} ${dotRadius}px, transparent ${dotRadius}px)`,
-            backgroundSize: `${grid * camera.zoom}px ${grid * camera.zoom}px`,
-            backgroundPosition: `${offsetX}px ${offsetY}px`,
-          }}
-        />
+        {showDots && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundImage: `radial-gradient(circle, ${alpha(
+                palette.foreground,
+                effectiveGridAlpha,
+              )} ${dotRadius}px, transparent ${dotRadius}px)`,
+              backgroundSize: `${effectiveGrid * camera.zoom}px ${effectiveGrid * camera.zoom}px`,
+              backgroundPosition: `${offsetX}px ${offsetY}px`,
+            }}
+          />
+        )}
 
         <div
           style={{

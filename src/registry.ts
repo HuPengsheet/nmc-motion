@@ -3,6 +3,8 @@ import { manifest as motionDeskManifest } from './templates/motion-desk/manifest
 import { motionDeskSchema, motionDeskDefaults } from './templates/motion-desk/schema';
 import { totalFrames as motionDeskFrames } from './templates/motion-desk/timeline';
 import type { CarrierId, DataRequirement, RegistryEntry, RelationId, TempoKind } from './lib/manifest';
+import { resolveTemplateStyle } from './lib/manifest';
+import { DEFAULT_STYLE_ID, type StyleId } from './styles/types';
 import { ConceptIntro } from './templates/concept-intro/ConceptIntro';
 import { manifest as conceptIntroManifest } from './templates/concept-intro/manifest';
 import { conceptIntroSchema, conceptIntroDefaults } from './templates/concept-intro/schema';
@@ -321,6 +323,8 @@ export const TEMPLATE_REGISTRY: readonly RegistryEntry<any>[] = [
 ];
 
 export interface RouteQuery {
+  /** 指定目标风格；缺省时默认仅匹配 DEFAULT_STYLE_ID 以防跨风格混片；传 '*' 表示显式跨风格查询 */
+  style?: StyleId | '*' | readonly (StyleId | '*')[];
   carrier?: CarrierId | readonly CarrierId[];
   relation?: RelationId | readonly RelationId[];
   availableData?: readonly DataRequirement[];
@@ -333,9 +337,17 @@ function matches<T extends string>(value: T, requested?: T | readonly T[]) {
   return requested === undefined || (typeof requested === 'string' ? value === requested : requested.includes(value));
 }
 
+function matchesStyle(templateStyle: StyleId | '*', requested: StyleId | '*' | readonly (StyleId | '*')[]) {
+  if (templateStyle === '*') return true;
+  if (requested === '*' || (Array.isArray(requested) && requested.includes('*'))) return true;
+  return matches(templateStyle, requested as StyleId | readonly StyleId[]);
+}
+
 /** Match the primary relation. Secondary relations describe supporting visuals. */
 export function filterTemplates(query: RouteQuery, registry = TEMPLATE_REGISTRY) {
+  const requestedStyle = query.style ?? DEFAULT_STYLE_ID;
   return registry.filter(({ manifest: m }) =>
+    matchesStyle(resolveTemplateStyle(m), requestedStyle) &&
     matches(m.carrier, query.carrier) &&
     matches(m.relation, query.relation) &&
     (!query.availableData || m.requires.every((data) => query.availableData!.includes(data))) &&

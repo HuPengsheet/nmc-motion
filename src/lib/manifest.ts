@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { z } from 'zod';
+import { DEFAULT_STYLE_ID, type StyleId } from '../styles/types';
 
 export type RelationId =
   | 'R0_device' | 'R2_define' | 'R3_parallel' | 'R4_sequence' | 'R5_compare'
@@ -14,6 +15,8 @@ export interface TemplateManifest {
   id: string;
   zhName: string;
   desc: string;
+  /** 模板所属视觉风格；缺省时归属 DEFAULT_STYLE_ID（tactile-canvas），'*' 表示风格无关通用模板 */
+  style?: StyleId | '*';
   relation: RelationId;
   secondaryRelations?: RelationId[];
   carrier: CarrierId;
@@ -24,6 +27,9 @@ export interface TemplateManifest {
   seam: { supportsZeroHold: boolean };
   legacyFolder: '01-概念与强调' | '02-信息关系' | '03-过程与变化' | '04-数据与展示' | '05-叠加与装置';
 }
+
+export const resolveTemplateStyle = (manifest: Pick<TemplateManifest, 'style'>): StyleId | '*' =>
+  manifest.style ?? DEFAULT_STYLE_ID;
 
 export interface RegistryEntry<P extends Record<string, unknown>> {
   manifest: TemplateManifest;

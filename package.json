@@ -1,17 +1,18 @@
 {
   "name": "nmc-motion",
   "version": "0.1.0",
-  "description": "Remotion 模板库：冷灰 / 深蓝 / 橙红的无限画布风格动效",
+  "description": "多风格 Remotion 动效模板库与口播成片编排系统",
   "scripts": {
     "studio": "remotion studio",
     "render": "remotion render",
     "still": "remotion still",
     "typecheck": "tsc --noEmit",
     "lint:design": "node scripts/lint-design.mjs",
+    "test:core": "esbuild scripts/test-core.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/nmc-test-core.cjs && node node_modules/.cache/nmc-test-core.cjs",
     "eval:router": "esbuild scripts/eval-router.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/nmc-eval-router.cjs && node node_modules/.cache/nmc-eval-router.cjs",
     "export:catalog": "esbuild scripts/export-catalog.ts --bundle --platform=node --packages=external --outfile=node_modules/.cache/nmc-export-catalog.cjs && node node_modules/.cache/nmc-export-catalog.cjs",
     "build:preview": "node scripts/build-preview.cjs",
-    "check": "npm run typecheck && npm run lint:design && npm run eval:router"
+    "check": "npm run typecheck && npm run lint:design && npm run test:core && npm run eval:router"
   },
   "type": "commonjs",
   "dependencies": {

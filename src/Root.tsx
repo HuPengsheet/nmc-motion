@@ -1,12 +1,19 @@
-import { Ch3BriefShowcase } from "./productions/ch3-brief-showcase/Ch3BriefShowcase";
-import { AiEditingFullVideo } from "./productions/ai-editing-full/AiEditingFullVideo";
-import { FULL_VIDEO_FRAMES } from "./productions/ai-editing-full/timeline";
-import { FeishuAiEditingVideo, feishuAiEditingDefaults, feishuAiEditingSchema } from './productions/feishu-ai-editing/FeishuAiEditingVideo';
-import { FEISHU_VIDEO_FRAMES } from './productions/feishu-ai-editing/timeline';
+import type { ComponentType } from 'react';
 import { Composition, Folder } from 'remotion';
-import type { CarrierId } from './lib/manifest';
+import { Ch3BriefShowcase } from './productions/ch3-brief-showcase/Ch3BriefShowcase';
+import { AiEditingFullVideo } from './productions/ai-editing-full/AiEditingFullVideo';
+import { FULL_VIDEO_FRAMES } from './productions/ai-editing-full/timeline';
+import {
+  FeishuAiEditingVideo,
+  feishuAiEditingDefaults,
+  feishuAiEditingSchema,
+} from './productions/feishu-ai-editing/FeishuAiEditingVideo';
+import { FEISHU_VIDEO_FRAMES } from './productions/feishu-ai-editing/timeline';
+import { resolveTemplateStyle, type CarrierId } from './lib/manifest';
+import { VIDEO } from './lib/video';
 import { TEMPLATE_REGISTRY } from './registry';
-import { VIDEO } from './theme';
+import { DEFAULT_STYLE_ID, STYLE_LIST } from './styles';
+import { StyleProvider } from './styles/context';
 
 const folders: Record<CarrierId, string> = {
   C1_fullscreen: 'C1-全屏讲解板',
@@ -16,22 +23,33 @@ const folders: Record<CarrierId, string> = {
   C5_device: 'C5-装置',
 };
 
-export const RemotionRoot = () => (
-  <>
-    <Folder name="00-完整成片">
-      <Composition id="Ch3BriefShowcase" component={Ch3BriefShowcase} {...VIDEO} durationInFrames={810} />
-      <Composition id="AiEditingFullVideo" component={AiEditingFullVideo} {...VIDEO} durationInFrames={FULL_VIDEO_FRAMES}/>
-      <Composition id="FeishuAiEditingVideo" component={FeishuAiEditingVideo} schema={feishuAiEditingSchema} defaultProps={feishuAiEditingDefaults} {...VIDEO} durationInFrames={FEISHU_VIDEO_FRAMES} />
-    </Folder>
-    {Object.entries(folders).map(([carrier, name]) => {
-      const entries = TEMPLATE_REGISTRY.filter(({ manifest }) => manifest.carrier === carrier);
-      return entries.length > 0 && (
+// 模块级稳定包装，避免每次 render 生成新组件类型导致 Remotion 重新挂载。
+const styledTemplates = TEMPLATE_REGISTRY.map((entry) => {
+  const styleId = resolveTemplateStyle(entry.manifest);
+  const resolvedStyle = styleId === '*' ? DEFAULT_STYLE_ID : styleId;
+  const Inner = entry.component as ComponentType<Record<string, unknown>>;
+  const Wrapped: ComponentType<Record<string, unknown>> = (props) => (
+    <StyleProvider style={resolvedStyle}>
+      <Inner {...props} />
+    </StyleProvider>
+  );
+  Wrapped.displayName = `Styled(${entry.manifest.id})`;
+  return { entry, styleId, Wrapped };
+});
+
+type StyledEntry = (typeof styledTemplates)[number];
+
+const renderCarrierFolders = (items: readonly StyledEntry[]) =>
+  Object.entries(folders).map(([carrier, name]) => {
+    const matching = items.filter(({ entry }) => entry.manifest.carrier === carrier);
+    return (
+      matching.length > 0 && (
         <Folder key={carrier} name={name}>
-          {entries.map(({ manifest, component, schema, defaultProps, durationInFrames }) => (
+          {matching.map(({ entry: { manifest, schema, defaultProps, durationInFrames }, Wrapped }) => (
             <Composition
               key={manifest.id}
               id={manifest.id}
-              component={component}
+              component={Wrapped}
               schema={schema}
               defaultProps={defaultProps}
               {...VIDEO}
@@ -40,7 +58,38 @@ export const RemotionRoot = () => (
             />
           ))}
         </Folder>
+      )
+    );
+  });
+
+const sharedTemplates = styledTemplates.filter(({ styleId }) => styleId === '*');
+
+export const RemotionRoot = () => (
+  <>
+    <Folder name="00-完整成片">
+      <Composition id="Ch3BriefShowcase" component={Ch3BriefShowcase} {...VIDEO} durationInFrames={810} />
+      <Composition id="AiEditingFullVideo" component={AiEditingFullVideo} {...VIDEO} durationInFrames={FULL_VIDEO_FRAMES} />
+      <Composition
+        id="FeishuAiEditingVideo"
+        component={FeishuAiEditingVideo}
+        schema={feishuAiEditingSchema}
+        defaultProps={feishuAiEditingDefaults}
+        {...VIDEO}
+        durationInFrames={FEISHU_VIDEO_FRAMES}
+      />
+    </Folder>
+    {STYLE_LIST.map((style) => {
+      const entries = styledTemplates.filter(({ styleId }) => styleId === style.id);
+      return (
+        entries.length > 0 && (
+          <Folder key={style.id} name={style.id}>
+            {renderCarrierFolders(entries)}
+          </Folder>
+        )
       );
     })}
+    {sharedTemplates.length > 0 && (
+      <Folder name="通用模板">{renderCarrierFolders(sharedTemplates)}</Folder>
+    )}
   </>
 );
